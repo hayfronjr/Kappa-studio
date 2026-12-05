@@ -24,6 +24,7 @@ import {
   DEFAULT_SETTINGS,
 } from './utils/storage';
 import { Play, X } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
@@ -253,7 +254,7 @@ export default function App() {
       />
 
       {/* PWA Install Banner */}
-      <PWAInstallBanner />
+      {!Capacitor.isNativePlatform() && <PWAInstallBanner />}
 
       {/* Main Content Area */}
       <main className="mx-auto max-w-5xl px-3 py-4 sm:px-6 sm:py-6">

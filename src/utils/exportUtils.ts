@@ -1,4 +1,7 @@
 import { jsPDF } from 'jspdf';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { Session, Roll, Member, AppState } from '../types';
 import {
   countPresent,
@@ -10,10 +13,24 @@ import {
   isMemberPresent,
 } from './storage';
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      resolve(result.slice(result.indexOf(',') + 1));
+    };
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 /**
- * Downloads a file locally to the user's device (Android downloads folder, Windows filesystem).
- * Uses File System Access API where supported (Edge/Chrome on Windows/Desktop)
- * with reliable fallback to anchor click for Android & mobile.
+ * Saves/exports a file on every platform:
+ * - Android app (Capacitor): writes to cache, then opens the Android share sheet
+ *   (Save to Drive / Files, WhatsApp, email, etc.)
+ * - Windows/Desktop Chrome/Edge: Save As dialog (File System Access API)
+ * - Everything else (installed PWA, other browsers): normal download link
  */
 export async function downloadFile(
   content: BlobPart,
@@ -22,11 +39,34 @@ export async function downloadFile(
 ): Promise<boolean> {
   const blob = new Blob([content], { type: mimeType });
 
-  // Try modern File System Access API if user is on Windows/Desktop Chrome/Edge
+  // Native Android app: blob/anchor downloads don't work inside the WebView
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const data = await blobToBase64(blob);
+      const written = await Filesystem.writeFile({
+        path: filename,
+        data,
+        directory: Directory.Cache,
+      });
+      await Share.share({
+        title: filename,
+        url: written.uri,
+        dialogTitle: 'Save or share file',
+      });
+      return true;
+    } catch (err: unknown) {
+      const msg = String((err as Error)?.message || err);
+      if (/cancel/i.test(msg)) return false; // user closed the share sheet
+      console.error('Native export failed:', err);
+      return false;
+    }
+  }
+
+  // Desktop Chrome/Edge: Save As dialog
   if (
     typeof window !== 'undefined' &&
     'showSaveFilePicker' in window &&
-    window.self === window.top // Avoid iframe permission issues
+    window.self === window.top
   ) {
     try {
       const ext = filename.split('.').pop() || 'txt';
@@ -52,7 +92,7 @@ export async function downloadFile(
     }
   }
 
-  // Universal Fallback (works seamlessly on Android, iOS, Windows, macOS, Linux)
+  // Universal fallback (installed PWA on Android, other browsers)
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -65,7 +105,6 @@ export async function downloadFile(
   }, 300);
   return true;
 }
-
 /**
  * Escapes fields for standard CSV (RFC 4180 compliant)
  */

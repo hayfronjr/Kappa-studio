@@ -38,12 +38,9 @@ const THEME_OPTIONS: { id: ThemeColor; name: string; hex: string }[] = [
 ];
 
 const FONT_OPTIONS: { id: AppFont; name: string; sample: string; fontFamily: string }[] = [
-  { id: 'sans', name: 'DM Sans', sample: 'Aa Bb 123', fontFamily: "'DM Sans', sans-serif" },
-  { id: 'rounded', name: 'Rounded Soft', sample: 'Aa Bb 123', fontFamily: "'Quicksand', 'Nunito', sans-serif" },
-  { id: 'jakarta', name: 'Plus Jakarta Sans', sample: 'Aa Bb 123', fontFamily: "'Plus Jakarta Sans', sans-serif" },
-  { id: 'outfit', name: 'Outfit', sample: 'Aa Bb 123', fontFamily: "'Outfit', sans-serif" },
-  { id: 'mono', name: 'JetBrains Mono', sample: 'Aa Bb 123', fontFamily: "'JetBrains Mono', monospace" },
-  { id: 'serif', name: 'Playfair Display', sample: 'Aa Bb 123', fontFamily: "'Playfair Display', serif" },
+  { id: 'sans', name: 'DM Sans', sample: 'Aa Bb 123', fontFamily: "'DM Sans Variable', sans-serif" },
+  { id: 'rounded', name: 'Rounded Soft', sample: 'Aa Bb 123', fontFamily: "'Quicksand Variable', 'Nunito', sans-serif" },
+  { id: 'serif', name: 'Playfair Display', sample: 'Aa Bb 123', fontFamily: "'Playfair Display Variable', serif" },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({

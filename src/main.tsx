@@ -1,4 +1,7 @@
 import {createRoot} from 'react-dom/client';
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/quicksand';
+import '@fontsource-variable/playfair-display';
 import App from './App.tsx';
 import './index.css';
 
